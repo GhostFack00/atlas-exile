@@ -1,0 +1,85 @@
+name: Deploy static site to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Prepare site files
+        run: |
+          mkdir -p _site
+          rsync -a --exclude='.*' --exclude='run.cmd' --exclude='README.md' --exclude='_site' ./ _site/
+          touch _site/.nojekyll
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+
+          const siteRoot = path.resolve('_site');
+          const rootDirectories = new Set([
+            'assets',
+            'bosses',
+            'data',
+            'img',
+            'mechanics',
+            'panel',
+            'strategies',
+            'tools',
+            'uniques',
+          ]);
+          const rootFiles = new Set(['favicon.svg', 'index.html']);
+          const textExtensions = new Set(['.css', '.html', '.js', '.json', '.svg']);
+
+          function rewritePath(value) {
+            if (value === '/') return '/atlas-exile/';
+            if (!value.startsWith('/') || value.startsWith('//')) return value;
+            const firstSegment = value.slice(1).split(/[/?#]/, 1)[0];
+            if (!rootDirectories.has(firstSegment) && !rootFiles.has(firstSegment)) return value;
+            return `/atlas-exile${value}`;
+          }
+
+          function visit(directory) {
+            for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+              const file = path.join(directory, entry.name);
+              if (entry.isDirectory()) {
+                visit(file);
+                continue;
+              }
+              if (!textExtensions.has(path.extname(file).toLowerCase())) continue;
+
+              let content = fs.readFileSync(file, 'utf8');
+              content = content.replace(/(["'])(\/[^"'`\s]*)/g, (match, quote, value) =>
+                `${quote}${rewritePath(value)}`
+              );
+              content = content.replace(/(url\(\s*)(\/[^)\s'"]+)(\s*\))/g, (match, before, value, after) =>
+                `${before}${rewritePath(value)}${after}`
+              );
+              fs.writeFileSync(file, content);
+            }
+          }
+
+          visit(siteRoot);
+          NODE
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
