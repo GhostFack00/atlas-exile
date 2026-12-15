@@ -1,0 +1,20 @@
+/* Atlas Exile — replacement footer injected at the end of every page. */
+.ae-footer {
+  width: min(100% - 48px, 1280px);
+  margin: 40px auto 0;
+  padding: 30px 0 36px;
+  border-top: 1px solid rgba(255,255,255,.08);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 18px 32px;
+  font-size: 14px;
+  color: #8f8a82;
+}
+.ae-footer strong { color: #e9e2d6; font-family: 'Cinzel', Georgia, serif; }
+.ae-footer a { color: #c8c1b6; }
+.ae-footer a:hover { color: #f0d58a; }
+.ae-footer .ae-links { display: flex; flex-wrap: wrap; gap: 14px 22px; }
+@media (max-width: 720px) {
+  .ae-footer { width: min(100% - 32px, 1280px); }
+}
