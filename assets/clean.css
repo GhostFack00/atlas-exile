@@ -22,6 +22,9 @@
 }
 
 html { scroll-behavior: smooth; }
+/* Hidden dropdown panels can extend past the viewport and create a
+   horizontal scrollbar. `clip` prevents that without breaking sticky header. */
+html, body { overflow-x: clip !important; }
 body {
   background:
     radial-gradient(1200px 500px at 75% -10%, rgba(143,183,168,.14), transparent 60%),
@@ -203,10 +206,88 @@ code, .regex, .code {
   .stat-value { font-size: 20px !important; }
 }
 @media (max-width: 720px) {
-  .menu { display: none !important; }
-  .hdr-in { justify-content: space-between !important; }
+  .hdr-in { justify-content: space-between !important; gap: 12px !important; }
   .logo-text { font-size: 17px !important; }
   .hero h1 { font-size: 36px !important; }
   .hero .lead { font-size: 16px !important; }
   .tier-group, .tier-row { border-radius: 10px !important; }
+
+  /* Mobile navigation: hidden until the hamburger button is tapped. */
+  .menu {
+    display: none !important;
+    position: absolute !important;
+    top: calc(var(--header-h) - 2px) !important;
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 4px !important;
+    padding: 10px !important;
+    background: rgba(15,20,21,.98) !important;
+    border: 1px solid rgba(216,180,106,.22) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 18px 40px rgba(0,0,0,.5) !important;
+    z-index: 60 !important;
+  }
+  .hdr.menu-open .menu { display: flex !important; }
+  .menu .dd { width: 100% !important; }
+  .menu .dd-btn { width: 100% !important; justify-content: space-between !important; }
+  .menu .dd-panel {
+    position: static !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+    box-shadow: none !important;
+    background: rgba(0,0,0,.2) !important;
+    border: 0 !important;
+    padding: 4px 0 8px 10px !important;
+    display: none !important;
+  }
+  .menu .dd.open .dd-panel { display: block !important; }
+  .nav-toggle {
+    display: inline-grid !important;
+    place-items: center !important;
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 10px !important;
+    border: 1px solid rgba(216,180,106,.25) !important;
+    background: rgba(216,180,106,.07) !important;
+    color: var(--accent-2) !important;
+    cursor: pointer !important;
+    flex: none !important;
+  }
+  .nav-toggle svg { width: 22px !important; height: 22px !important; }
+  .nav-toggle:hover { background: rgba(216,180,106,.14) !important; }
+}
+
+/* Navigation toggle (only visible on small screens) */
+.nav-toggle { display: none !important; }
+
+/* Focus rings: clear but unobtrusive */
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 2px !important;
+}
+
+/* Scrollbars */
+* { scrollbar-color: #3a4446 #101516; scrollbar-width: thin; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #101516; }
+::-webkit-scrollbar-thumb { background: #354144; border-radius: 10px; border: 2px solid #101516; }
+::-webkit-scrollbar-thumb:hover { background: #4a585b; }
+
+/* Small polish */
+a, button { -webkit-tap-highlight-color: transparent; }
+img { border-radius: 6px; }
+dt, .t-label { letter-spacing: .04em; }
+p { margin-block: .7em; }
+hr { border: 0; border-top: 1px solid rgba(255,255,255,.08); margin: 24px 0; }
+blockquote {
+  margin: 16px 0; padding: 12px 18px;
+  border-left: 3px solid var(--accent);
+  background: rgba(216,180,106,.06);
+  border-radius: 0 10px 10px 0;
 }

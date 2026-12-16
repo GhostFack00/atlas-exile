@@ -107,4 +107,57 @@
       }
     });
   }
+
+  // Keep header dropdown panels inside the viewport.
+  document.querySelectorAll('.hdr .dd').forEach(function (dd) {
+    var panel = dd.querySelector('.dd-panel');
+    if (!panel) return;
+    function align() {
+      panel.style.left = '';
+      panel.style.right = '';
+      var r = panel.getBoundingClientRect();
+      if (r.right > window.innerWidth - 8) {
+        panel.style.left = 'auto';
+        panel.style.right = '0';
+      }
+    }
+    dd.addEventListener('mouseenter', align);
+    dd.addEventListener('focusin', align);
+  });
+
+  // Mobile navigation toggle
+  var hdr = document.querySelector('.hdr');
+  var menu = document.querySelector('.hdr .menu');
+  if (hdr && menu && !document.querySelector('.nav-toggle')) {
+    var toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'nav-toggle';
+    toggle.setAttribute('aria-label', 'Меню');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+    var hdrIn = hdr.querySelector('.hdr-in') || hdr;
+    hdrIn.insertBefore(toggle, menu);
+
+    function setMenu(open) {
+      hdr.classList.toggle('menu-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Закрыть меню' : 'Меню');
+    }
+    toggle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setMenu(!hdr.classList.contains('menu-open'));
+    });
+    menu.addEventListener('click', function (e) {
+      if (e.target.closest('a')) setMenu(false);
+    });
+    document.addEventListener('click', function (e) {
+      if (hdr.classList.contains('menu-open') && !hdr.contains(e.target)) setMenu(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && hdr.classList.contains('menu-open')) {
+        setMenu(false);
+        toggle.focus();
+      }
+    });
+  }
 })();

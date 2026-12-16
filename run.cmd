@@ -3,7 +3,7 @@ setlocal EnableDelayedExpansion
 cd /d "%~dp0"
 
 echo ==========================================
-echo   Atlas Exile - local server / publish
+echo   Atlas of Exile - local server / publish
 echo ==========================================
 echo.
 echo [1] Run site locally (opens browser)
