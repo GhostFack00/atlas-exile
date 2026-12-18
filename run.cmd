@@ -32,6 +32,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
      $path = $ctx.Request.Url.LocalPath.TrimStart('/'); ^
      if ([string]::IsNullOrWhiteSpace($path)) { $path = 'index.html' }; ^
      $full = Join-Path (Get-Location) $path.Replace('/','\\'); ^
+     if (Test-Path $full -PathType Container) { $full = Join-Path $full 'index.html' }; ^
      if (Test-Path $full -PathType Leaf) { ^
        $bytes = [System.IO.File]::ReadAllBytes($full); ^
        $ext = [System.IO.Path]::GetExtension($full).ToLower(); ^
